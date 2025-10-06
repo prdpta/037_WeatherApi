@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Weather Web</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+  *{box-sizing:border-box;}
+  body {
+    margin:0; min-height:100vh;
+    background:linear-gradient(135deg,#0f0f0f,#1a1a1a);
+    font-family:'Poppins',sans-serif;
+    color:#f5d061;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+  }
+  .container {
+    background:#1c1c1c;
+    border-radius:20px;
+    box-shadow:0 0 20px #f5d061cc;
+    padding:30px 35px;
+    max-width:400px;
+    width:100%;
+    text-align:center;
+  }
+  h1 {
+    margin-bottom:25px;
+    font-weight:700;
+    font-size:2.2rem;
+    letter-spacing:1.2px;
+    text-shadow:0 0 12px #f5d061cc;
+  }
+  label {
+    display:block;
+    text-align:left;
+    font-weight:600;
+    margin-bottom:8px;
+    color:#ffdd57;
+    text-shadow:0 0 5px #ffdd5788;
+  }
+  input {
+    width:100%;
+    padding:12px 16px;
+    border-radius:12px;
+    border:2px solid #f5d061;
+    background:#121212;
+    color:#f5d061;
+    font-size:1rem;
+    font-weight:500;
+    box-shadow:inset 0 0 10px #f5d06144;
+    outline:none;
+    transition:all 0.3s ease;
+  }
+  input::placeholder {
+    color:#f5d061aa;
+  }
+  input:focus {
+    border-color:#ffdd57;
+    box-shadow:0 0 18px #ffdd57cc;
+    background:#1a1a1a;
+  }
+  button {
+    margin-top:25px;
+    width:100%;
+    padding:14px 0;
+    border:none;
+    border-radius:16px;
+    background:linear-gradient(90deg,#f5d061,#ffdd57);
+    color:#121212;
+    font-weight:700;
+    font-size:1.15rem;
+    cursor:pointer;
+    box-shadow:0 0 20px #ffdd57cc;
+    transition:background 0.4s ease,box-shadow 0.4s ease;
+    user-select:none;
+  }
+  button:hover {
+    background:linear-gradient(90deg,#ffdd57,#f5d061);
+    box-shadow:0 0 30px #ffdd57ee;
+  }
+  #loading {
+    margin-top:15px;
+    font-style:italic;
+    color:#ffdd57bb;
+    text-shadow:0 0 5px #ffdd57cc;
+    display:none;
+    animation:pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%,100% {opacity:1;text-shadow:0 0 8px #ffdd57bb;}
+    50% {opacity:0.5;text-shadow:none;}
+  }
+  #result {
+    margin-top:30px;
+    text-align:left;
+    border-top:2px solid #ffdd57;
+    padding-top:22px;
+    color:#f5d061;
+    display:none;
+    border-radius:12px;
+    background:#292929;
+    box-shadow:inset 0 0 15px #f5d06133;
+  }
+  .row {
+    display:flex;
+    justify-content:space-between;
+    padding:11px 15px;
+    border-bottom:1px solid #ffdd5722;
+    font-weight:600;
+    font-size:1.1rem;
+    text-shadow:0 0 3px #f5d061aa;
+  }
+  .row:last-child {
+    border-bottom:none;
+  }
+  .label {
+    color:#ffd55b;
+    flex:1;
+  }
+  .value {
+    flex:1;
+    text-align:right;
+    color:#fff4b8;
+    font-weight:700;
+  }
+</style>
+</head>
+<body>
+  <div class="container" role="main" aria-label="Aplikasi Cek Cuaca">
+    <h1>☀️ Cuaca Hari Ini</h1>
+    <label for="lokasiInput">Lokasi:</label>
+    <input type="text" id="lokasiInput" placeholder="Misal: Yogyakarta" autocomplete="off" />
+    <button id="btnCek" aria-live="polite">Cek Cuaca</button>
+    <div id="loading" role="status" aria-live="assertive">Memuat data...</div>
+    <section id="result" aria-live="polite" aria-atomic="true">
+      <div class="row"><span class="label">Negara</span><span id="negara" class="value">-</span></div>
+      <div class="row"><span class="label">Provinsi</span><span id="provinsi" class="value">-</span></div>
+      <div class="row"><span class="label">Kecamatan</span><span id="kecamatan" class="value">-</span></div>
+      <div class="row"><span class="label">Suhu (°C)</span><span id="suhu" class="value">-</span></div>
+      <div class="row"><span class="label">Longitude</span><span id="longitude" class="value">-</span></div>
+      <div class="row"><span class="label">Latitude</span><span id="latitude" class="value">-</span></div>
+    </section>
+  </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script>
+  $('#btnCek').click(() => {
+    const lokasi = $('#lokasiInput').val().trim();
+    if(!lokasi) {
+      alert('Mohon masukkan lokasi terlebih dahulu!');
+      return;
+    }
+    $('#loading').show();
+    $('#result').hide();
+    const urlapi = "http://api.weatherapi.com/v1/current.json?key=5bc6d6889a4446908fe44753250610&q="+encodeURIComponent(lokasi)+"&aqi=no";
+    $.ajax({
+      url: urlapi,
+      method: 'GET',
+      success: data => {
+        $('#loading').hide();
+        $('#result').fadeIn();
+        $('#negara').text(data.location.country);
+        $('#provinsi').text(data.location.region);
+        $('#kecamatan').text(data.location.name);
+        $('#suhu').text(data.current.temp_c + ' °C');
+        $('#longitude').text(data.location.lon);
+        $('#latitude').text(data.location.lat);
+      },
+      error: () => {
+        $('#loading').hide();
+        alert('Gagal mengambil data. Pastikan koneksi dan lokasi benar.');
+      }
+    });
+  });
+</script>
+</body>
+</html>
